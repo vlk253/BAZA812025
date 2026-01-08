@@ -22,5 +22,31 @@ def get_artikl():
     cur.close() #sve sto otvorimo moramo i zatvoritiitititiitit
     return jsonify(res)
 
+@app.route('/dodaj_artikl', methods=['GET'])
+def dodaj_artikl():
+    id=150
+    naziv='kiseli kupus'
+    cijena=100
+    cur=mysql.connection.cursor()
+    cur.execute('INSERT INTO artikl(id, naziv, cijena) VALUES (%s, %s, %s)', (id,naziv,cijena))
+    mysql.connection.commit() #moramo uvijek i komitata jer je automatski iskljucenoooo
+    cur.close()
+    return jsonify({"status":"ok"}) #svaka funckija mora imat neki return
+
+app.route('/call_obracun', methods=['POST'])
+def call_obracun():
+    data=request.form
+    p_par=data['p_par']
+
+    cur=mysql.connection.cursor()
+    cur.callproc('obracun', [p_par, 0, 0])
+    cur.execute('SELECT @obracun_1')
+    p_out=cur.fetchone()
+    #commit
+    return jsonify({"status":"ok","p_out":p_out})
+
+
+#za neke dugacke izvjestaje su POGLEDI da ne pišemo cijeli kod u pythonu već samo pozivamo 
+
 if __name__=='__main__':
     app.run(debug=True, port=8000)
